@@ -86,6 +86,7 @@ import com.juick.R
 import com.juick.android.ui.AvatarShape
 import com.juick.android.ui.CardShape
 import com.juick.android.ui.JuickTheme
+import com.juick.android.ui.widget.ReplyTargetView
 import com.juick.api.model.LinkPreview
 import com.juick.api.model.Post
 import com.juick.api.model.PostResponse
@@ -500,6 +501,9 @@ fun PostCard(
                         )
                     }
                 }
+                post.replyToUri?.let { replyToUri ->
+                    ReplyTargetView(replyToUri, onLinkClick)
+                }
                 body()
                 media()
                 onReplyClick?.let {
@@ -533,6 +537,9 @@ fun PostCard(
                 timeText()
             }
             menuDots()
+        }
+        post.replyToUri?.let { replyToUri ->
+            ReplyTargetView(replyToUri, onLinkClick)
         }
         body()
         media()

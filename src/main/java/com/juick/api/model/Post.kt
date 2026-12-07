@@ -46,6 +46,8 @@ data class Post(
     var likes = 0
     var repliesby: String? = null
     var replyQuote: String? = null
+    /** URI of the remote message this post replies to */
+    var replyToUri: String? = null
     @SerialName("attachment")
     var photo: Attachment? = null
     var friendsOnly: Boolean = false
@@ -111,6 +113,7 @@ data class Post(
             post.likes = likes
             post.repliesby = repliesby
             post.replyQuote = replyQuote
+            post.replyToUri = replyToUri
             post.photo = photo
             post.friendsOnly = friendsOnly
             post.isService = isService

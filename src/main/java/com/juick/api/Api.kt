@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2008-2022, Juick
+ * Copyright (C) 2008-2026, Juick
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as
@@ -53,8 +53,16 @@ interface Api {
     @POST("post")
     suspend fun newPost(
         @Part("body") body: RequestBody?,
-        @Part file: MultipartBody.Part?
+        @Part("uri") replyToUri: RequestBody? = null,
+        @Part file: MultipartBody.Part? = null
     ): PostResponse
+
+    @GET("v2/oembed")
+    suspend fun oembed(
+        @Query("url") url: String,
+        @Query("notwitter") notwitter: Int = 1,
+        @Query("activitypub") activitypub: Int = 1,
+    ): Oembed
 
     @POST("like")
     suspend fun like(

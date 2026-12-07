@@ -81,6 +81,8 @@ fun AppNavigation(
     unreadCount: Int,
     isAuthenticated: Boolean,
     onProfileChanged: () -> Unit,
+    pendingReplyToUri: String? = null,
+    onPendingReplyToUriConsumed: () -> Unit = {},
 ) {
     var pendingTag by remember { mutableStateOf<String?>(null) }
 
@@ -91,6 +93,10 @@ fun AppNavigation(
     LaunchedEffect(isAuthenticated) {
         if (isAuthenticated && !wasAuthenticated) {
             navController.navigate(Route.Home) { popUpTo(0) { inclusive = true } }
+            if (pendingReplyToUri != null) {
+                onPendingReplyToUriConsumed()
+                navController.navigate(Route.NewPost(replyToUri = pendingReplyToUri))
+            }
         }
         wasAuthenticated = isAuthenticated
     }
@@ -174,7 +180,7 @@ fun AppNavigation(
 
         composable<Route.NewPost> { entry ->
             val route = entry.toRoute<Route.NewPost>()
-            NewPostScreen(initialText = route.text, initialAttachment = route.uri?.toUri(), pendingTag = pendingTag, onTagConsumed = { pendingTag = null }, onTagsClick = { navController.navigate(Route.Tags) }, onNavigateToThread = { mid -> navController.popBackStack<Route.NewPost>(inclusive = true); navController.navigate(Route.Thread(mid)) }, onCancel = { navController.popBackStack() })
+            NewPostScreen(initialText = route.text, initialAttachment = route.uri?.toUri(), replyToUri = route.replyToUri, pendingTag = pendingTag, onTagConsumed = { pendingTag = null }, onTagsClick = { navController.navigate(Route.Tags) }, onNavigateToThread = { mid -> navController.popBackStack<Route.NewPost>(inclusive = true); navController.navigate(Route.Thread(mid)) }, onCancel = { navController.popBackStack() })
         }
 
         dialog<Route.Tags> {

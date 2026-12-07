@@ -63,6 +63,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -79,6 +80,7 @@ import com.juick.android.ui.CardShape
 import com.juick.android.ui.JuickDivider
 import com.juick.android.ui.JuickTheme
 import com.juick.android.ui.screens.feed.formatPostText
+import com.juick.android.ui.widget.ReplyTargetView
 import com.juick.api.model.Post
 import com.juick.util.MessageUtils
 
@@ -96,10 +98,12 @@ fun Composer(
     onCancel: () -> Unit,
     onTagsClick: (() -> Unit)? = null,
     replyTo: Post? = null,
+    replyToUri: String? = null,
 ) {
     val colors = JuickTheme.colors
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    val uriHandler = LocalUriHandler.current
 
     Column(
         Modifier
@@ -163,6 +167,9 @@ fun Composer(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             replyTo?.let { ReplyPreview(it) }
+            if (replyTo == null) {
+                replyToUri?.let { ReplyTargetView(it, uriHandler::openUri) }
+            }
             attachment?.let { uri ->
                 Box(Modifier.size(100.dp)) {
                     AsyncImage(

@@ -42,6 +42,7 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.setValue
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavHostController
@@ -68,6 +69,9 @@ class MainActivity : ComponentActivity() {
     private lateinit var loginLauncher: ActivityResultLauncher<Intent>
     private lateinit var passwordUpdateLauncher: ActivityResultLauncher<Intent>
     private val passwordUpdateShown = AtomicBoolean(false)
+
+    /** Remote interaction link opened while signed out; the composer opens once sign-in completes. */
+    private var pendingReplyToUri by mutableStateOf<String?>(null)
 
     private fun showLogin() {
         if (!App.instance.isAuthenticated) {
@@ -143,12 +147,28 @@ class MainActivity : ComponentActivity() {
         val threadId = segments.getOrNull(1)?.toIntOrNull() ?: 0
         val isThreadPath = segments.size == 2 && threadId > 0
         val isImagePath = segments.firstOrNull() == "i"
+        val isPostPath = segments.firstOrNull() == "post"
         when {
+            isPostPath -> openReplyComposer(data, data.getQueryParameter("replyToUri"))
             isRootPath -> nav.navigate(Route.Home)
             isUserPath -> nav.navigate(Route.Blog(segments[0]))
             isThreadPath -> nav.navigate(Route.Thread(threadId))
             isImagePath -> openUri(data)
             else -> nav.navigate(Route.Home)
+        }
+    }
+
+    private fun openReplyComposer(link: Uri, replyToUri: String?) {
+        val target = replyToUri?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+        if (target == null) {
+            openUri(link)
+            return
+        }
+        if (App.instance.isAuthenticated) {
+            navController?.navigate(Route.NewPost(replyToUri = target))
+        } else {
+            pendingReplyToUri = target
+            showLogin()
         }
     }
 
@@ -249,7 +269,7 @@ class MainActivity : ComponentActivity() {
                     if (App.instance.isAuthenticated) navController.navigate(Route.NewPost()) else showLogin()
                 }
 
-                AppNavigation(navController, onPostClick, onUserClick, onMenuClick, onLikeClick, onLinkClick, onSignInClick, onFabClick, profile, unreadCount, App.instance.isAuthenticated, onProfileChanged = { account.refresh(force = true) })
+                AppNavigation(navController, onPostClick, onUserClick, onMenuClick, onLikeClick, onLinkClick, onSignInClick, onFabClick, profile, unreadCount, App.instance.isAuthenticated, onProfileChanged = { account.refresh(force = true) }, pendingReplyToUri = pendingReplyToUri, onPendingReplyToUriConsumed = { pendingReplyToUri = null })
 
                 likeConfirmPost?.let { post ->
                     LikeConfirmDialog(

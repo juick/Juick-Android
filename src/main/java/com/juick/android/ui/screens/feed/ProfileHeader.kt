@@ -93,7 +93,7 @@ fun ProfileHeader(
     }
 
     fun sendCommand(command: String) = runAction {
-        App.instance.api.newPost(command.toRequestBody("text/plain".toMediaTypeOrNull()), null)
+        App.instance.api.newPost(command.toRequestBody("text/plain".toMediaTypeOrNull()), null, null)
     }
 
     val imagePicker = rememberImagePicker { croppedUri ->

@@ -34,6 +34,7 @@ import java.io.FileNotFoundException
 fun NewPostScreen(
     initialText: String? = null,
     initialAttachment: Uri? = null,
+    replyToUri: String? = null,
     pendingTag: String? = null,
     onTagConsumed: () -> Unit = {},
     onTagsClick: () -> Unit,
@@ -82,7 +83,7 @@ fun NewPostScreen(
     }
 
     Composer(
-        title = stringResource(R.string.New_message),
+        title = if (replyToUri != null) stringResource(R.string.reply) else stringResource(R.string.New_message),
         text = textFieldValue,
         onTextChange = { textFieldValue = it },
         attachment = attachmentUri,
@@ -93,13 +94,14 @@ fun NewPostScreen(
         onSend = {
             isSending = true
             try {
-                App.instance.sendMessage(scope, messagePosted, textFieldValue.text, attachmentUri, attachmentMime)
+                App.instance.sendMessage(scope, messagePosted, textFieldValue.text, attachmentUri, attachmentMime, replyToUri)
             } catch (e: FileNotFoundException) {
                 isSending = false
                 Toast.makeText(context, "Attachment error: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         },
         onCancel = onCancel,
-        onTagsClick = onTagsClick,
+        onTagsClick = if (replyToUri == null) onTagsClick else null,
+        replyToUri = replyToUri,
     )
 }

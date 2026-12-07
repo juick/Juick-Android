@@ -177,7 +177,8 @@ class App : Application() {
         receiver: MutableStateFlow<Result<PostResponse>?>,
         txt: String? = null,
         attachmentUri: Uri? = null,
-        attachmentMime: String? = null
+        attachmentMime: String? = null,
+        replyToUri: String? = null
     ) {
         var body: MultipartBody.Part? = null
         if (attachmentUri != null) {
@@ -200,6 +201,7 @@ class App : Application() {
                 runCatching {
                     instance.api.newPost(
                         (txt ?: "").toRequestBody("text/plain".toMediaTypeOrNull()),
+                        replyToUri?.toRequestBody("text/plain".toMediaTypeOrNull()),
                         body
                     )
                 }
