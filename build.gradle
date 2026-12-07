@@ -13,6 +13,8 @@ def keystorePropertiesFile = rootProject.file("keystore.properties")
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
+def releaseKeystoreFile = keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
+def releaseSigningAvailable = releaseKeystoreFile != null && releaseKeystoreFile.exists()
 
 configurations.all {
     resolutionStrategy.eachDependency {
@@ -71,7 +73,9 @@ android {
     buildTypes {
         debug {
             debuggable true
-            applicationIdSuffix ".debug"
+            if (releaseSigningAvailable) {
+                signingConfig signingConfigs.release
+            }
         }
         release {
             minifyEnabled false
