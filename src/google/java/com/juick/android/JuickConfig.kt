@@ -19,7 +19,6 @@ package com.juick.android
 import com.juick.App
 
 fun App.init() {
-    previewers.add(YouTubePreviewer())
     signInProvider = GoogleSignInProvider()
 }
 

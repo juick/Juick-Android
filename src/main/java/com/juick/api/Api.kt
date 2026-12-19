@@ -60,8 +60,7 @@ interface Api {
     @GET("v2/oembed")
     suspend fun oembed(
         @Query("url") url: String,
-        @Query("notwitter") notwitter: Int = 1,
-        @Query("activitypub") activitypub: Int = 1,
+        @Query("activitypub") activitypub: Int? = null,
     ): Oembed
 
     @POST("like")

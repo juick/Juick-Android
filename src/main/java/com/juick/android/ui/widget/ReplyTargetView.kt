@@ -68,7 +68,7 @@ fun ReplyTargetView(
     var embed by remember(uri) { mutableStateOf<Oembed?>(null) }
     LaunchedEffect(uri) {
         embed = try {
-            App.instance.api.oembed(uri)
+            App.instance.api.oembed(uri, activitypub = 1)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {

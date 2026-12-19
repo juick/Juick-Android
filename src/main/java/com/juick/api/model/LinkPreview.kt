@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2008-2024, Juick
+ * Copyright (C) 2008-2026, Juick
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as
@@ -19,4 +19,10 @@ package com.juick.api.model
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class LinkPreview(val source: String, val url: String, val description: String)
+data class LinkPreview(
+    val source: String,
+    val image: String = "",
+    val title: String = "",
+    val description: String = "",
+    val card: String = "",
+)

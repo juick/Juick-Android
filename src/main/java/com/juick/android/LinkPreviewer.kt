@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2008-2022, Juick
+ * Copyright (C) 2008-2026, Juick
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as
@@ -17,11 +17,9 @@
 package com.juick.android
 
 import com.juick.api.model.LinkPreview
+import com.juick.api.model.Post
 
 interface LinkPreviewer {
-
-    fun hasViewableContent(message: String): Boolean
-    fun getPreviewUrl(message: String, callback: UrlCallback)
+    fun hasViewableContent(post: Post): Boolean
+    suspend fun getPreview(post: Post): LinkPreview?
 }
-
-typealias UrlCallback = (LinkPreview?) -> Unit

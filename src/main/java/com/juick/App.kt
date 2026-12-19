@@ -227,16 +227,7 @@ class App : Application() {
         Log.d("Avatar", "response: $response")
     }
 
-    val previewers: ArrayList<LinkPreviewer> = arrayListOf()
-
-    fun hasViewableContent(message: String): Boolean {
-        for (previewer in previewers) {
-            if (previewer.hasViewableContent(message)) {
-                return true
-            }
-        }
-        return false
-    }
+    val previewers: ArrayList<LinkPreviewer> = arrayListOf(OEmbedPreviewer())
 
     var signInProvider: SignInProvider? = null
     val messages = MutableStateFlow<List<Post>>(listOf())

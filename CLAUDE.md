@@ -33,7 +33,7 @@ Juick microblogging Android client. Single activity (MainActivity) with Jetpack 
 - `android/ui/screens/` — `thread`, `chat`, `chats`, `post` (new post), `tags`, `search`, `noauth`. Screens load data directly via `App.instance.api` in `LaunchedEffect`, no ViewModels.
 - `android/NotificationSender.kt` — Local notifications from push data. Silenced when app in foreground.
 - `android/updater/Updater.kt` — Checks GitHub Releases for APK updates, matches by flavor name.
-- `android/LinkPreviewer.kt` — Plugin interface. Google flavor registers `YouTubePreviewer`.
+- `android/LinkPreviewer.kt` — Link preview interface. `OEmbedPreviewer` fetches previews for post links via `/api/v2/oembed`.
 
 **Auth flow**: `SignInActivity` (Compose `SignInScreen`; nick+pass or Google via `SignInProvider` interface) → `GoogleSignInProvider` in google flavor uses Credential Manager API → `SignUpActivity` for new Google accounts.
 

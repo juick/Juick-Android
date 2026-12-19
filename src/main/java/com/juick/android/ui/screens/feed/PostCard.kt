@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -96,8 +97,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlin.coroutines.resume
 
 private fun List<UrlPosition>.urlAt(offset: Int): String? =
     firstOrNull { it.start <= offset && offset < it.end }?.url
@@ -416,39 +415,12 @@ fun PostCard(
             )
         } else {
             val preview by produceState<LinkPreview?>(null, post.mid, post.rid) {
-                val text = post.getText()
-                val previewer = App.instance.previewers.firstOrNull { it.hasViewableContent(text) }
+                val previewer = App.instance.previewers.firstOrNull { it.hasViewableContent(post) }
                     ?: return@produceState
-                value = suspendCancellableCoroutine { cont -> previewer.getPreviewUrl(text) { cont.resume(it) } }
+                value = previewer.getPreview(post)
             }
             preview?.let { link ->
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(MediaShape)
-                        .background(colors.feed)
-                        .clickable { onLinkClick(link.source) },
-                ) {
-                    AsyncImage(
-                        link.url, stringResource(R.string.attached_photo),
-                        Modifier.fillMaxWidth(),
-                        contentScale = ContentScale.FillWidth,
-                    )
-                    if (link.description.isNotEmpty()) {
-                        Text(
-                            link.description,
-                            color = Color.White,
-                            style = MaterialTheme.typography.labelLarge,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .fillMaxWidth()
-                                .background(Color(0x99000000))
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                        )
-                    }
-                }
+                LinkPreviewCard(link) { onLinkClick(link.source) }
             }
         }
     }
@@ -559,6 +531,96 @@ fun PostCard(
                     onClick = onReplyClick ?: onPostClick,
                     modifier = Modifier.weight(1f),
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LinkPreviewCard(link: LinkPreview, onClick: () -> Unit) {
+    val colors = JuickTheme.colors
+    val hasImage = link.image.isNotEmpty()
+    val hasTitle = link.title.isNotEmpty()
+    val hasDescription = link.description.isNotEmpty()
+    if (link.card == "summary") {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(MediaShape)
+                .background(colors.feed)
+                .clickable(onClick = onClick)
+                .padding(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (hasImage) {
+                AsyncImage(
+                    link.image, link.title.ifEmpty { null },
+                    Modifier.size(56.dp).clip(RoundedCornerShape(6.dp)),
+                    contentScale = ContentScale.Crop,
+                )
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (hasTitle) {
+                    Text(
+                        link.title,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.text,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (hasDescription) {
+                    Text(
+                        link.description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.dimmed,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    } else {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(MediaShape)
+                .background(colors.feed)
+                .clickable(onClick = onClick),
+        ) {
+            if (hasImage) {
+                AsyncImage(
+                    link.image, link.title.ifEmpty { null },
+                    Modifier.fillMaxWidth().aspectRatio(1.91f),
+                    contentScale = ContentScale.Crop,
+                )
+            }
+            if (hasTitle || hasDescription) {
+                Column(
+                    Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    if (hasTitle) {
+                        Text(
+                            link.title,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.text,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    if (hasDescription) {
+                        Text(
+                            link.description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.dimmed,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
         }
     }
