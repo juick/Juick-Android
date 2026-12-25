@@ -17,6 +17,9 @@
 
 package com.juick.android.testing
 
+import android.app.Notification
+import android.app.NotificationManager
+import android.content.Context
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
@@ -24,9 +27,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.uiautomator.By
-import androidx.test.uiautomator.UiDevice
-import androidx.test.uiautomator.Until
 import com.google.common.truth.Truth.assertThat
 import com.juick.App
 import com.juick.android.MainActivity
@@ -35,7 +35,6 @@ import com.juick.android.ui.screens.feed.formatPostText
 import com.juick.api.model.Post
 import com.juick.api.model.User
 import com.juick.util.getString
-import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,14 +53,29 @@ internal class UITest {
 
     @Test
     fun isCorrectNotification_NotificationSender() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        instrumentation.uiAutomation.executeShellCommand(
+            "pm grant ${context.packageName} android.permission.POST_NOTIFICATIONS"
+        )
         val notificationData = this.javaClass.getResourceAsStream("/test_notification.json")
         val notificationJson = App.instance.jsonMapper.parseToJsonElement(notificationData?.getString() ?: "")
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        NotificationSender.showNotification(context, notificationJson.toString())
-        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
-        device.openNotification()
-        device.wait(Until.hasObject(By.textStartsWith("Hello, world!")), 5000)
-        device.pressHome()
+        val notificationManager =
+            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val wasInForeground = App.AppLifecycleManager.isInForeground
+        App.AppLifecycleManager.isInForeground = false
+        try {
+            NotificationSender.showNotification(context, notificationJson.toString())
+            val posted = notificationManager.activeNotifications.any { sbn ->
+                sbn.id == 0 && sbn.tag == "1" &&
+                    sbn.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() == "@ugnich" &&
+                    sbn.notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString() == "Hello, world!"
+            }
+            assertThat(posted).isTrue()
+        } finally {
+            App.AppLifecycleManager.isInForeground = wasInForeground
+            notificationManager.cancel("1", 0)
+        }
     }
 
     @Test

@@ -25,41 +25,39 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.test.platform.app.InstrumentationRegistry
 import com.juick.R
 import com.juick.android.MainActivity
-import org.junit.AfterClass
-import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.rules.RuleChain
 
 class AuthenticatedMainScreenTest {
 
-    companion object {
-        private var testAccount: Account? = null
+    private val composeTestRule = createAndroidComposeRule<MainActivity>()
 
-        @JvmStatic
-        @BeforeClass
-        fun setupAccount() {
+    private val accountRule = object : ExternalResource() {
+        override fun before() {
             val ctx = InstrumentationRegistry.getInstrumentation().targetContext
             val am = AccountManager.get(ctx)
             if (am.getAccountsByType(ctx.getString(R.string.applicationId)).isEmpty()) {
-                testAccount = Account("test", ctx.getString(R.string.applicationId))
-                am.addAccountExplicitly(testAccount, "test_hash", null)
+                account = Account("test", ctx.getString(R.string.applicationId))
+                am.addAccountExplicitly(account, "test_hash", null)
             }
             InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(
                 "pm grant ${ctx.packageName} android.permission.POST_NOTIFICATIONS"
             )
         }
 
-        @JvmStatic
-        @AfterClass
-        fun cleanup() {
+        override fun after() {
             val ctx = InstrumentationRegistry.getInstrumentation().targetContext
-            testAccount?.let { AccountManager.get(ctx).removeAccountExplicitly(it) }
-            testAccount = null
+            account?.let { AccountManager.get(ctx).removeAccountExplicitly(it) }
+            account = null
         }
     }
 
+    private var account: Account? = null
+
     @get:Rule
-    val composeTestRule = createAndroidComposeRule<MainActivity>()
+    val ruleChain: RuleChain = RuleChain.outerRule(accountRule).around(composeTestRule)
 
     @Test
     fun showsBottomNavigation_withThreeTabs() {
