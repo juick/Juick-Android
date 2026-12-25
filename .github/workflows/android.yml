@@ -27,7 +27,7 @@ jobs:
       with:
         packages: 'platform-tools'
     - name: Build
-      run: ./gradlew --build-cache --configuration-cache assembleDebug assembleFreeDebugAndroidTest
+      run: ./gradlew --build-cache assembleDebug assembleFreeDebugAndroidTest
     - name: Prepare APKs
       run: |
         mkdir apks
