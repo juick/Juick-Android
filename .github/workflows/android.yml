@@ -12,6 +12,8 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-24.04
+    env:
+      APKSIM_VERSION: '0.106.0'
     steps:
     - uses: actions/checkout@v7
     - name: Set up JDK
@@ -24,4 +26,23 @@ jobs:
       with:
         packages: 'platform-tools'
     - name: Build
-      run: ./gradlew assembleDebug
+      run: ./gradlew assembleDebug assembleFreeDebugAndroidTest
+    - name: Prepare APKs
+      run: |
+        mkdir apks
+        cp build/outputs/apk/free/debug/*.apk apks/app.apk
+        cp build/outputs/apk/androidTest/free/debug/*.apk apks/test.apk
+    - name: Run instrumented tests on apksim
+      working-directory: apks
+      run: |
+        docker run --rm --init -v "$PWD:/work" \
+          --entrypoint instrument.py "ghcr.io/aglose/apksim:$APKSIM_VERSION" \
+          app.apk test.apk --shards 1 --xml results/junit.xml --bundles results/bundles
+    - name: Upload test reports
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: instrumented-test-results
+        path: apks/results/
+        retention-days: 7
+        if-no-files-found: warn
