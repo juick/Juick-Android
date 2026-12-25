@@ -21,12 +21,13 @@ jobs:
       with:
         distribution: 'temurin'
         java-version: '25'
+        cache: 'gradle'
     - name: Setup Android SDK
       uses: android-actions/setup-android@v4
       with:
         packages: 'platform-tools'
     - name: Build
-      run: ./gradlew assembleDebug assembleFreeDebugAndroidTest
+      run: ./gradlew --build-cache --configuration-cache assembleDebug assembleFreeDebugAndroidTest
     - name: Prepare APKs
       run: |
         mkdir apks
