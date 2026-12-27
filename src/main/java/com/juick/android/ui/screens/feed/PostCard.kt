@@ -536,12 +536,26 @@ fun PostCard(
     }
 }
 
+private const val PREVIEW_TITLE_LIMIT = 60
+private const val PREVIEW_DESCRIPTION_LIMIT = 200
+
+private fun abbreviatePreview(text: String, limit: Int): String {
+    if (text.length <= limit) return text
+    val cut = text.lastIndexOf(' ', limit - 1).takeIf { it > 0 } ?: limit
+    return text.substring(0, cut).trimEnd() + "…"
+}
+
 @Composable
 private fun LinkPreviewCard(link: LinkPreview, onClick: () -> Unit) {
     val colors = JuickTheme.colors
+    val title = abbreviatePreview(link.title.replace(Regex("\\s+"), " ").trim(), PREVIEW_TITLE_LIMIT)
+    val description = abbreviatePreview(
+        link.description.replace(Regex("\\n+"), "\n").trim(),
+        PREVIEW_DESCRIPTION_LIMIT,
+    )
     val hasImage = link.image.isNotEmpty()
-    val hasTitle = link.title.isNotEmpty()
-    val hasDescription = link.description.isNotEmpty()
+    val hasTitle = title.isNotEmpty()
+    val hasDescription = description.isNotEmpty()
     if (link.card == "summary") {
         Row(
             Modifier
@@ -554,7 +568,7 @@ private fun LinkPreviewCard(link: LinkPreview, onClick: () -> Unit) {
         ) {
             if (hasImage) {
                 AsyncImage(
-                    link.image, link.title.ifEmpty { null },
+                    link.image, title.ifEmpty { null },
                     Modifier.size(56.dp).clip(RoundedCornerShape(6.dp)),
                     contentScale = ContentScale.Crop,
                 )
@@ -562,21 +576,17 @@ private fun LinkPreviewCard(link: LinkPreview, onClick: () -> Unit) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (hasTitle) {
                     Text(
-                        link.title,
+                        title,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.text,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 if (hasDescription) {
                     Text(
-                        link.description,
+                        description,
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.dimmed,
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -591,7 +601,7 @@ private fun LinkPreviewCard(link: LinkPreview, onClick: () -> Unit) {
         ) {
             if (hasImage) {
                 AsyncImage(
-                    link.image, link.title.ifEmpty { null },
+                    link.image, title.ifEmpty { null },
                     Modifier.fillMaxWidth().aspectRatio(1.91f),
                     contentScale = ContentScale.Crop,
                 )
@@ -603,21 +613,17 @@ private fun LinkPreviewCard(link: LinkPreview, onClick: () -> Unit) {
                 ) {
                     if (hasTitle) {
                         Text(
-                            link.title,
+                            title,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.text,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     if (hasDescription) {
                         Text(
-                            link.description,
+                            description,
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.dimmed,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
