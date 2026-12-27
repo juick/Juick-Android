@@ -88,9 +88,12 @@ import com.juick.android.ui.AvatarShape
 import com.juick.android.ui.CardShape
 import com.juick.android.ui.JuickTheme
 import com.juick.android.ui.widget.ReplyTargetView
+import com.juick.android.ui.widget.displayName
+import com.juick.android.ui.widget.rememberRemoteUser
 import com.juick.api.model.LinkPreview
 import com.juick.api.model.Post
 import com.juick.api.model.PostResponse
+import com.juick.api.model.isRemote
 import com.juick.util.MessageUtils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -300,14 +303,22 @@ fun PostCard(
         }
     }
 
+    val remoteUser = rememberRemoteUser(post.user)
+    val authorName = post.user.displayName(remoteUser)
+    val authorAvatar = if (post.user.isRemote) remoteUser?.avatar ?: post.user.avatar else post.user.avatar
+    val onAuthorClick: () -> Unit = {
+        val uri = post.user.uri
+        if (post.user.isRemote && uri != null) onLinkClick(uri) else onUserClick()
+    }
+
     val avatar = @Composable { size: Dp ->
         AsyncImage(
-            post.user.avatar, stringResource(R.string.user_photo),
+            authorAvatar, stringResource(R.string.user_photo),
             Modifier
                 .size(size)
                 .clip(AvatarShape)
                 .background(colors.feed)
-                .clickable { onUserClick() },
+                .clickable { onAuthorClick() },
             placeholder = painterResource(R.drawable.av_96),
             error = painterResource(R.drawable.av_96),
             contentScale = ContentScale.Crop,
@@ -317,13 +328,13 @@ fun PostCard(
     val nameLine = @Composable { large: Boolean ->
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                post.user.uname,
+                authorName,
                 style = if (large) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.primary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.clickable { onUserClick() },
+                modifier = Modifier.clickable { onAuthorClick() },
             )
             if (post.user.premium) {
                 Icon(
@@ -449,6 +460,7 @@ fun PostCard(
                 }
                 val to = post.to
                 if (post.replyto > 0 && to != null && to.uid != post.user.uid) {
+                    val toResolved = rememberRemoteUser(to)
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -460,12 +472,12 @@ fun PostCard(
                     ) {
                         Icon(Icons.AutoMirrored.Filled.Reply, null, Modifier.size(12.dp), tint = colors.dimmed)
                         AsyncImage(
-                            to.avatar, null,
+                            if (to.isRemote) toResolved?.avatar ?: to.avatar else to.avatar, null,
                             Modifier.size(18.dp).clip(RoundedCornerShape(5.dp)),
                             contentScale = ContentScale.Crop,
                         )
                         Text(
-                            to.uname,
+                            to.displayName(toResolved),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.primary,

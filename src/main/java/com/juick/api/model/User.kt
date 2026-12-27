@@ -39,6 +39,9 @@ data class User(
     var isBanned = false
     var avatar = ""
     var read: List<User>? = null
+    /** Actor URI of a remote ActivityPub user; Juick reports such users without uid or avatar. */
+    var uri: String? = null
+    var verified: Boolean = false
 
     fun getId(): String {
         return uname
@@ -47,4 +50,19 @@ data class User(
     fun getName(): String {
         return uname
     }
+}
+
+val User.isRemote: Boolean
+    get() = uid == 0 && !uri.isNullOrBlank()
+
+/** Handle built from a remote actor URI, e.g. @aschentar@mastodon.ml. */
+fun User.remoteHandle(): String? {
+    val parsed = try {
+        java.net.URI(uri ?: return null)
+    } catch (_: Exception) {
+        return null
+    }
+    val host = parsed.host?.takeIf { it.isNotEmpty() } ?: return null
+    val name = parsed.path?.trim('/')?.substringAfterLast('/')?.trimStart('@')?.takeIf { it.isNotEmpty() } ?: return null
+    return "@$name@$host"
 }

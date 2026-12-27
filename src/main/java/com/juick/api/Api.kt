@@ -35,6 +35,8 @@ interface Api {
     suspend fun me(): User
     @GET("info/{uname}")
     suspend fun info(@Path("uname") uname: String): User
+    @GET("u/")
+    suspend fun userByUri(@Query("uri") uri: String): User
     @POST("users/wl")
     suspend fun toggleVIP(@Query("name") userName: String): Response<Void>
     @POST("messages/set_privacy")
