@@ -20,7 +20,7 @@ configurations.all {
     resolutionStrategy.eachDependency {
         if (requested.group == "androidx.concurrent" && requested.name == "concurrent-futures") {
             useVersion("1.2.0")
-            because("conflict between compose BOM (1.1.0) and test deps (1.2.0)")
+            because("androidTest uses concurrent-futures-ktx 1.2.0; atomic group must match app runtime")
         }
     }
 }
